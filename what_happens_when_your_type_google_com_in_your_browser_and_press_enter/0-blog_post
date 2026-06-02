@@ -1,0 +1,156 @@
+Published blog post URL: <PASTE_YOUR_MEDIUM_OR_LINKEDIN_URL_HERE>
+
+================================================================================
+What happens when you type https://www.google.com and press Enter?
+================================================================================
+
+"What happens when you type a URL into your browser and hit Enter?" is one of
+the most classic software engineering interview questions, and for good reason.
+A single keystroke kicks off a chain of events that touches naming systems,
+transport protocols, security layers, traffic distribution, and several tiers
+of servers. Walking through it cleanly shows that you understand how the web
+stack sits on top of the internet.
+
+Quick tip if you ever get asked this in an interview: start by asking the
+interviewer whether they want you to focus on a specific area. A front-end
+team may want you to dig into DOM rendering; an SRE team may want you to spend
+your time on load balancing. Below is the full end-to-end journey.
+
+
+1. You press Enter — and the browser needs an address
+--------------------------------------------------------------------------------
+You type `https://www.google.com` and hit Enter. The browser parses the URL
+into its parts: the scheme (`https`), the domain (`www.google.com`), and the
+implied path (`/`). The `https` scheme tells the browser to use TLS encryption
+and to connect on port 443 by default.
+
+But the network doesn't route on names — it routes on IP addresses. So before
+anything else, the browser must translate `www.google.com` into an IP address.
+
+
+2. DNS request — turning a name into an IP address
+--------------------------------------------------------------------------------
+DNS (the Domain Name System) is the phone book of the internet. The browser
+resolves `www.google.com` like this:
+
+  1. It checks its own cache, then the operating system cache, then the local
+     hosts file — if the answer is already known, we skip ahead.
+  2. Otherwise it asks a recursive DNS resolver (usually run by your ISP or a
+     public resolver like 8.8.8.8).
+  3. The resolver queries, in turn: a root name server, then the `.com` TLD
+     name server, then Google's authoritative name server.
+  4. The authoritative server returns the IP address for `www.google.com`
+     (for example, an A record for IPv4 or an AAAA record for IPv6).
+
+The resolver caches the answer (respecting its TTL) and hands the IP back to
+your browser. Now the browser knows *where* to connect.
+
+
+3. TCP/IP — opening a reliable connection
+--------------------------------------------------------------------------------
+With the IP address in hand, the browser establishes a connection using the
+TCP/IP protocol suite.
+
+- **IP** handles addressing and routing: packets hop across routers from your
+  machine to Google's server.
+- **TCP** provides a reliable, ordered, connection-oriented channel. It opens
+  the connection with the famous three-way handshake:
+
+      Client  -- SYN -->      Server
+      Client  <-- SYN-ACK --  Server
+      Client  -- ACK -->      Server
+
+Once the handshake completes, a TCP connection is established to the server's
+IP on port 443 (HTTPS).
+
+
+4. Firewall — only allowed traffic gets through
+--------------------------------------------------------------------------------
+The packets don't reach the application directly. On the way in (and there can
+be firewalls on your side and on the server side), a firewall inspects the
+traffic against a set of rules. It permits expected traffic — like inbound
+connections on port 443 — and blocks everything else. This protects the
+infrastructure from unauthorized access and many kinds of attacks. Only
+traffic that passes the firewall rules continues on.
+
+
+5. HTTPS / SSL — encrypting the conversation
+--------------------------------------------------------------------------------
+Because we used `https`, the browser and server now perform a TLS/SSL handshake
+on top of the TCP connection:
+
+  1. The browser says hello and lists the cipher suites it supports.
+  2. The server responds and sends its SSL/TLS certificate.
+  3. The browser verifies the certificate against a trusted Certificate
+     Authority (CA) — confirming the server really is `www.google.com` and the
+     certificate hasn't expired or been revoked.
+  4. They agree on keys and switch to encrypted communication.
+
+From this point on, everything sent between the browser and server is
+encrypted. Anyone intercepting the traffic sees only ciphertext, which protects
+passwords, cookies, and personal data from eavesdropping and tampering. The
+padlock icon in the address bar reflects this secure channel.
+
+
+6. Load balancer — distributing the request
+--------------------------------------------------------------------------------
+A site the size of Google does not run on one machine. The encrypted HTTPS
+request first reaches a **load balancer** (e.g. HAProxy or an equivalent). Its
+job is to spread incoming requests across many backend servers using a
+distribution algorithm such as Round Robin or Least Connections.
+
+The load balancer gives the system:
+
+- **Scalability** — traffic is shared across many servers.
+- **High availability** — if one backend server fails, the load balancer stops
+  sending traffic to it and routes to healthy servers instead.
+
+It then forwards your request to one of the healthy backend web servers.
+
+
+7. Web server — serving the response
+--------------------------------------------------------------------------------
+The chosen backend runs a **web server** such as Nginx or Apache. The web
+server handles the HTTP request: it can serve static content (HTML, CSS, JS,
+images) directly and very efficiently. For dynamic content — anything that has
+to be computed or personalized — it reverse-proxies the request to the
+application server.
+
+
+8. Application server — generating the page
+--------------------------------------------------------------------------------
+The **application server** runs the actual application code (the business
+logic). It processes the request, runs the program needed to build the
+response (search ranking, personalization, session handling, and so on), and
+generates the dynamic web page. When it needs stored data, it talks to the
+database.
+
+
+9. Database — fetching the data
+--------------------------------------------------------------------------------
+The **database** (such as MySQL, or a large distributed datastore at Google's
+scale) stores the persistent data the application needs: user accounts,
+settings, indexed content, and more. The application server queries it, gets
+the results back, and uses them to finish building the page.
+
+
+10. The response travels all the way back
+--------------------------------------------------------------------------------
+Now the journey reverses. The database returns data to the application server,
+which finishes generating the page and hands it to the web server. The web
+server sends the HTTP response back through the load balancer, the firewall,
+and across the encrypted TLS/TCP/IP connection to your browser.
+
+Your browser receives the HTML, then requests any additional resources (CSS,
+JavaScript, images), builds the DOM, applies styles, runs scripts, and renders
+the page. Milliseconds after you pressed Enter, Google appears on your screen.
+
+
+Conclusion
+--------------------------------------------------------------------------------
+A single Enter keypress triggers an elegant relay: DNS finds the address,
+TCP/IP builds a reliable connection, the firewall guards the gate, HTTPS/SSL
+encrypts the conversation, a load balancer distributes the work, a web server
+serves the response, an application server generates it, and a database
+supplies the data. Understanding this flow — especially DNS, which trips up so
+many candidates — puts you well ahead of the curve.

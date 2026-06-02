@@ -38,6 +38,29 @@ A Bash script that uses ICMP (ping) to check if a host is reachable on the netwo
 ./5-is_the_host_on_the_network 8.8.8.8
 ```
 
+## Directory: what_happens_when_your_type_google_com_in_your_browser_and_press_enter
+
+A blog-post project explaining the full journey of a web request, from
+keystroke to rendered page.
+
+### Tasks
+
+#### 0. What happens when... — blog post
+A blog post (published on Medium or LinkedIn) explaining what happens when you
+type `https://www.google.com` in your browser and press Enter. It covers the
+DNS request, TCP/IP, the firewall, HTTPS/SSL, the load balancer, the web
+server, the application server, and the database.
+
+**File:** [`0-blog_post`](./what_happens_when_your_type_google_com_in_your_browser_and_press_enter/0-blog_post) — contains the article and the published URL.
+
+#### 1. Everything's better with a pretty diagram
+A schema illustrating the flow of the request: DNS resolution, the request
+hitting the server IP on the appropriate port, encrypted traffic, the firewall,
+load balancing, the web server serving the page, the application server
+generating it, and the application server requesting data from the database.
+
+**File:** [`1-what_happen_when_diagram`](./what_happens_when_your_type_google_com_in_your_browser_and_press_enter/1-what_happen_when_diagram) — contains the diagram image URL and a reference layout.
+
 ## Author
 
 Holberton School Student

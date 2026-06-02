@@ -1,0 +1,63 @@
+Diagram image URL: <PASTE_YOUR_DIAGRAM_IMAGE_URL_HERE>
+
+================================================================================
+Flow diagram: typing https://www.google.com and pressing Enter
+================================================================================
+
+Use the reference layout below to recreate the diagram in Gliffy (or
+draw.io / Excalidraw / Lucidchart), export it as a PNG, host it (Imgur, S3,
+GitHub, etc.), and paste the public image URL on the first line above.
+
+The diagram must show: DNS resolution, the request hitting the server IP on the
+appropriate port, that the traffic is encrypted, that it passes through a
+firewall, that it is distributed by a load balancer, that the web server serves
+the page, that the application server generates the page, and that the
+application server requests data from the database.
+
+
+    +-----------+        1. www.google.com = ?        +-------------------+
+    |  Browser  | ----------------------------------> |  DNS resolution   |
+    |  (User)   | <---------------------------------- |  (root -> .com ->  |
+    +-----------+        IP address (A record)        |   authoritative)  |
+          |                                           +-------------------+
+          |
+          |  2. TCP/IP 3-way handshake to server IP on PORT 443 (HTTPS)
+          |     [ traffic ENCRYPTED with SSL/TLS - padlock ]
+          v
+    =======================  encrypted HTTPS  =======================
+          |
+          v
+    +-------------------+
+    |     FIREWALL      |   3. Filters traffic, only allows port 443
+    +---------+---------+
+              |
+              v
+    +-------------------+
+    |  LOAD BALANCER    |   4. Distributes request across backends
+    |  (HAProxy,        |      (e.g. Round Robin) for scale + HA
+    |   Round Robin)    |
+    +---------+---------+
+              |
+              v
+    +-------------------+
+    |   WEB SERVER      |   5. Serves the web page / static content
+    |   (Nginx)         |      proxies dynamic requests onward
+    +---------+---------+
+              |
+              v
+    +-------------------+
+    | APPLICATION SERVER|   6. Generates the dynamic web page
+    |   (app code /     |      (business logic)
+    |    business logic)|
+    +---------+---------+
+              |
+              |  7. Requests data
+              v
+    +-------------------+
+    |    DATABASE       |   8. Stores & returns the data
+    |    (MySQL)        |
+    +-------------------+
+
+The response then travels back up the chain (database -> app server ->
+web server -> load balancer -> firewall -> encrypted connection -> browser),
+and the browser renders the page.
